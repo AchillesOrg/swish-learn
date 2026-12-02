@@ -2,6 +2,12 @@
 
 An interactive terminal UI (TUI) written in **Swish** ([AchillesOrg/Swish](https://github.com/AchillesOrg/Swish)) that teaches anyone how to write fast, clean CLI apps in Swish — step by step, with live runnable demos on your own machine.
 
+## Quick Install
+
+```sh
+curl -fsSL https://hub.mandrusia.tech/AchillesOrg/swish-learn/raw/main/install.sh | sh
+```
+
 ## Quick Start
 
 ```sh
