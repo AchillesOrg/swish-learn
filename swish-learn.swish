@@ -1,0 +1,232 @@
+// swish-learn — Interactive TUI that teaches Swish simply, for everyone.
+// Build: swish build swish-learn.swish swish-learn
+// Run:   swish run swish-learn.swish
+
+// ANSI styling helpers
+let RST  = "\u{1B}[0m"
+let BOLD = "\u{1B}[1m"
+let DIM  = "\u{1B}[2m"
+let ORG  = "\u{1B}[38;5;209m"
+let GRN  = "\u{1B}[38;5;114m"
+let CYN  = "\u{1B}[38;5;81m"
+let YEL  = "\u{1B}[38;5;221m"
+let WHT  = "\u{1B}[97m"
+
+func clearScreen() {
+    print("\u{1B}[2J\u{1B}[H", terminator: "")
+}
+
+func prompt(_ text: String) -> String {
+    print(text, terminator: "")
+    fflush(stdout)
+    return readLine()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "q"
+}
+
+func drawHeader(_ step: Int, _ total: Int, _ title: String) {
+    var bar = ""
+    for i in 1...total {
+        bar += (i <= step) ? "\(ORG)━━━\(RST)" : "\(DIM)───\(RST)"
+    }
+    print("\(ORG)╭────────────────────────────────────────────────────────────╮\(RST)")
+    print("\(ORG)│\(RST)  \(BOLD)\(WHT)SWISH LEARN\(RST)  \(DIM)•  Lesson \(step) of \(total)\(RST)")
+    print("\(ORG)│\(RST)  \(bar)")
+    print("\(ORG)╰────────────────────────────────────────────────────────────╯\(RST)")
+    print("")
+    print("  \(BOLD)\(ORG)▸ \(title)\(RST)")
+    print("")
+}
+
+func drawCode(_ lines: [String]) {
+    print("  \(DIM)┌─ Example Code ──────────────────────────────────────────┐\(RST)")
+    for l in lines {
+        print("  \(DIM)│\(RST)  \(CYN)\(l)\(RST)")
+    }
+    print("  \(DIM)└─────────────────────────────────────────────────────────┘\(RST)")
+    print("")
+}
+
+func drawFooter(_ step: Int, _ total: Int) {
+    print("  \(DIM)───────────────────────────────────────────────────────────\(RST)")
+    let nav = step < total ? "\(WHT)[Enter]\(RST) Next" : "\(WHT)[Enter]\(RST) Finish"
+    let prev = step > 1 ? "  \(WHT)[p]\(RST) Prev" : ""
+    print("  \(nav)\(prev)  \(WHT)[r]\(RST) Run live demo  \(WHT)[1-\(total)]\(RST) Jump  \(WHT)[q]\(RST) Quit")
+    print("")
+}
+
+func runLiveDemo(_ step: Int) {
+    print("")
+    print("  \(GRN)▶ Live Output:\(RST)")
+    if step == 1 {
+        let name = sys.user
+        print("    Hello, \(name)! Welcome to Swish.")
+    } else if step == 2 {
+        print("    Usage: greet [--hello | --bye | --help]")
+        print("      --hello : Say hello")
+        print("      --bye   : Say goodbye")
+        print("      --help  : Show this help message")
+    } else if step == 3 {
+        print("    Model: \(sys.model)")
+        print("    CPU:   \(sys.cpu)")
+        print("    OS:    \(sys.osVersion)")
+        print("    RAM:   \(sys.memoryGB) GB")
+        print("    Load:  \(sys.loadPercent)%")
+    } else if step == 4 {
+        let who = $("whoami")
+        let now = $("date '+%Y-%m-%d %H:%M'")
+        print("    User: \(who)")
+        print("    Date: \(now)")
+    } else if step == 5 {
+        var n = 3
+        repeat 3 {
+            print("    Counting down... \(n)")
+            fflush(stdout)
+            sleep(0.35s)
+            n -= 1
+        }
+        print("    \(GRN)Liftoff!\(RST)")
+    } else if step == 6 {
+        print("    \(YEL)Quick Quiz (1 question):\(RST)")
+        print("    How do you get your Mac's RAM in GB in Swish?")
+        print("      a) ProcessInfo.processInfo.physicalMemory / 1073741824")
+        print("      b) sys.memoryGB")
+        let ans = prompt("    Your answer (a/b): ").lowercased()
+        if ans == "b" {
+            print("    \(GRN)✓ Correct! sys.memoryGB = \(sys.memoryGB) GB on your machine.\(RST)")
+        } else {
+            print("    \(YEL)Almost! In Swish it's just: sys.memoryGB (\(sys.memoryGB) GB)\(RST)")
+        }
+    }
+    print("")
+    _ = prompt("  \(DIM)Press [Enter] to continue... \(RST)")
+}
+
+func showLesson(_ step: Int) {
+    clearScreen()
+    if step == 1 {
+        drawHeader(1, 6, "Printing & Variables")
+        print("  Swish uses clean, readable Swift-style syntax with zero imports.")
+        print("  Use \(WHT)let\(RST) for values that don't change, and \(WHT)\\(...)\(RST) to drop values into text.")
+        print("")
+        drawCode([
+            "let name = \"world\"",
+            "print(\"Hello, \\(name)!\")"
+        ])
+    } else if step == 2 {
+        drawHeader(2, 6, "Building a CLI in Seconds (cli & flag)")
+        print("  Wrap your app in \(WHT)cli <name> { ... }\(RST) and add \(WHT)flag\(RST) blocks.")
+        print("  Swish automatically builds \(WHT)--help\(RST) and routes flags for you.")
+        print("")
+        drawCode([
+            "cli greet {",
+            "    flag --hello \"Say hello\" {",
+            "        print(\"Hi there!\")",
+            "    }",
+            "    flag --bye \"Say goodbye\" {",
+            "        print(\"See you later!\")",
+            "    }",
+            "}"
+        ])
+    } else if step == 3 {
+        drawHeader(3, 6, "Built-in System Info (sys.*)")
+        print("  Skip 30 lines of Foundation boilerplate. Just type \(WHT)sys.\(RST) and pick:")
+        print("  \(CYN)model\(RST), \(CYN)cpu\(RST), \(CYN)osVersion\(RST), \(CYN)memoryGB\(RST), \(CYN)loadPercent\(RST), \(CYN)cores\(RST), \(CYN)user\(RST).")
+        print("")
+        drawCode([
+            "print(\"CPU:  \\(sys.cpu)\")",
+            "print(\"RAM:  \\(sys.memoryGB) GB\")",
+            "print(\"Load: \\(sys.loadPercent)%\")"
+        ])
+    } else if step == 4 {
+        drawHeader(4, 6, "Running Shell Commands ($())")
+        print("  Need output from any terminal command? Wrap it in \(WHT)$(\"...\")\(RST).")
+        print("  Swish runs it and hands back the clean, trimmed text.")
+        print("")
+        drawCode([
+            "let me = $(\"whoami\")",
+            "let files = $(\"ls -1 | wc -l\")",
+            "print(\"\\(me) has \\(files) files here\")"
+        ])
+    } else if step == 5 {
+        drawHeader(5, 6, "Loops & Timers (repeat & sleep)")
+        print("  Monitor stats or animate output cleanly with \(WHT)repeat\(RST) and \(WHT)sleep\(RST).")
+        print("")
+        drawCode([
+            "repeat 5 {",
+            "    print(\"Load: \\(sys.loadPercent)%\")",
+            "    sleep(2s)",
+            "}"
+        ])
+    } else if step == 6 {
+        drawHeader(6, 6, "Build, Run & Autocomplete")
+        print("  Turn any \(WHT).swish\(RST) file into a fast native binary in one command:")
+        print("")
+        drawCode([
+            "swish run myapp.swish --hello    // compile & run now",
+            "swish build myapp.swish myapp    // build native binary",
+            "swish lsp                        // editor autocomplete"
+        ])
+        print("  Press \(WHT)[r]\(RST) to take a 1-question quiz!")
+        print("")
+    }
+    drawFooter(step, 6)
+}
+
+func startTUI() {
+    var step = 1
+    let total = 6
+    while true {
+        showLesson(step)
+        let cmd = prompt("  \(ORG)swish-learn>\(RST) ").lowercased()
+        if cmd == "q" || cmd == "quit" {
+            clearScreen()
+            print("\(ORG)Thanks for learning Swish!\(RST) Try: \(WHT)swish run examples/xtop.swish --system\(RST)\n")
+            break
+        } else if cmd == "r" {
+            runLiveDemo(step)
+        } else if cmd == "p" && step > 1 {
+            step -= 1
+        } else if cmd == "" || cmd == "n" {
+            if step < total {
+                step += 1
+            } else {
+                clearScreen()
+                print("\(GRN)✓ You completed all 6 Swish lessons!\(RST)")
+                print("  Next step: create \(WHT)hello.swish\(RST) and run \(WHT)swish run hello.swish\(RST).\n")
+                break
+            }
+        } else if let n = Int(cmd), n >= 1, n <= total {
+            step = n
+        }
+    }
+}
+
+cli swish_learn {
+    flag --list "List all 6 interactive Swish lessons" {
+        print("Swish Learn — Interactive Lessons:")
+        print("  1. Printing & Variables")
+        print("  2. Building a CLI (cli & flag)")
+        print("  3. Built-in System Info (sys.*)")
+        print("  4. Running Shell Commands ($())")
+        print("  5. Loops & Timers (repeat & sleep)")
+        print("  6. Build, Run & Autocomplete")
+    }
+
+    flag --cheat "Print a 1-page Swish cheat sheet" {
+        print("""
+        === Swish Cheat Sheet ===
+        cli app { ... }              Define a CLI app (auto --help)
+        flag --name "desc" { ... }   Handle a CLI flag
+        default { ... }              Run when no flag matches
+        $("command")                 Run shell command & get trimmed String
+        sys.model / sys.cpu          Hardware model & CPU brand
+        sys.osVersion / sys.memoryGB OS version & RAM in GB
+        sys.loadPercent / sys.cores  Live CPU load % & core count
+        repeat N { ... }             Repeat a block N times
+        sleep(2s)                    Pause for N seconds
+        """)
+    }
+
+    default {
+        startTUI()
+    }
+}
